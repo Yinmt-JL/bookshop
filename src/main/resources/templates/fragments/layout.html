@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · 网上书店系统'">网上书店系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700&amp;family=Rubik:wght@400;500;600;700&amp;display=swap">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/auth.js}" defer></script>
+</head>
+<body>
+
+<header th:fragment="nav" class="site-nav">
+    <div class="nav-inner">
+        <a class="brand" th:href="@{/}" aria-label="网上书店系统首页">
+            <svg class="brand-mark" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                <path d="M9 7h7M9 11h5"/>
+            </svg>
+            <span>网上书店</span>
+        </a>
+
+        <nav class="nav-links" aria-label="主导航">
+            <a th:href="@{/}" class="nav-link">首页</a>
+
+            <th:block th:if="${session.SESSION_READER == null and session.SESSION_ADMIN == null}">
+                <a th:href="@{/login}" class="nav-link">读者登录</a>
+                <a th:href="@{/admin/login}" class="nav-link">管理员</a>
+                <a th:href="@{/register}" class="btn btn-primary btn-sm">免费注册</a>
+            </th:block>
+
+            <th:block th:if="${session.SESSION_READER != null}">
+                <a th:href="@{/profile}" class="nav-link">个人中心</a>
+                <span class="balance-chip" th:with="r=${session.SESSION_READER}">
+                    余额 <strong th:text="'¥' + ${#numbers.formatDecimal(r.balance, 1, 2)}">¥1000.00</strong>
+                </span>
+                <form th:action="@{/logout}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-ghost btn-sm">退出</button>
+                </form>
+            </th:block>
+
+            <th:block th:if="${session.SESSION_ADMIN != null}">
+                <a th:href="@{/admin}" class="nav-link">后台首页</a>
+                <span class="balance-chip admin-chip"
+                      th:text="'管理员 · ' + ${session.SESSION_ADMIN.realName}">管理员</span>
+                <form th:action="@{/admin/logout}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-ghost btn-sm">退出</button>
+                </form>
+            </th:block>
+        </nav>
+    </div>
+</header>
+
+</body>
+</html>

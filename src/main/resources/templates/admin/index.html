@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('后台首页')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="page-wrap">
+    <div class="page-head">
+        <span class="eyebrow">后台管理</span>
+        <h1>欢迎回来，<span th:text="${admin.realName}">管理员</span></h1>
+        <p>管理员账号：<span th:text="${admin.username}">admin</span> · 阶段三将开放图书管理与订单查询。</p>
+    </div>
+
+    <div class="card-grid">
+        <article class="info-card">
+            <span class="step">01</span>
+            <h3>图书管理</h3>
+            <p>新增、编辑、删除图书，维护库存与上下架状态。</p>
+            <p class="form-hint" style="margin-top: 10px;">阶段三开放</p>
+        </article>
+        <article class="info-card">
+            <span class="step">02</span>
+            <h3>订单查询</h3>
+            <p>查看全部订单与明细，按订单号筛选。</p>
+            <p class="form-hint" style="margin-top: 10px;">阶段四开放</p>
+        </article>
+        <article class="info-card">
+            <span class="step">03</span>
+            <h3>数据看板</h3>
+            <p>图书总数、库存预警、销售额趋势。</p>
+            <p class="form-hint" style="margin-top: 10px;">阶段四开放</p>
+        </article>
+    </div>
+
+    <section class="panel" style="margin-top: 32px;">
+        <div class="panel-row">
+            <span class="k">当前身份</span>
+            <span class="v">管理员（ADMIN）</span>
+        </div>
+        <div class="panel-row">
+            <span class="k">登录态</span>
+            <span class="v">SESSION_ADMIN · 30 分钟无操作失效</span>
+        </div>
+        <div class="panel-row">
+            <span class="k">权限边界</span>
+            <span class="v">读者 Session 无法访问后台，管理员 Session 不使用购物功能</span>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">bookshop · 后台管理 · 阶段二</footer>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('读者注册')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="auth-shell">
+    <section class="auth-brand" aria-labelledby="brand-title">
+        <span class="brand-badge">赠书款 · ¥1000.00</span>
+        <h2 id="brand-title">注册成为读者，<br>第一笔书款我们请。</h2>
+        <p>完成注册后，系统会自动把 ¥1000.00 购书款存入你的账户，可直接用于结算。</p>
+        <ul class="brand-points">
+            <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"/>
+                </svg>
+                <span>注册即到账，无需充值或绑定支付方式</span>
+            </li>
+            <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"/>
+                </svg>
+                <span>密码经 BCrypt 加密保存，不存明文</span>
+            </li>
+            <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"/>
+                </svg>
+                <span>余额不足、库存不足等异常均有明确提示</span>
+            </li>
+        </ul>
+        <p class="brand-note">管理员账号请从「管理员入口」单独注册。</p>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-card">
+            <div class="auth-card-head">
+                <h1>读者注册</h1>
+                <p>带 <span aria-hidden="true">*</span> 为必填项，注册后自动获赠 ¥1000.00。</p>
+            </div>
+
+            
+
+            <form th:action="@{/register}" method="post" th:object="${registerDTO}" data-submit-once novalidate>
+
+<div class="alert alert-error form-alert" role="alert" tabindex="-1" data-form-alert
+                 th:if="${formError != null or #fields.hasAnyErrors()}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/>
+                </svg>
+                <div>
+                    <strong>无法完成注册</strong>
+                    <p th:if="${formError}" th:text="${formError}">请检查填写内容</p>
+                    <ul th:if="${#fields.hasAnyErrors()}">
+                        <li th:if="${#fields.hasErrors('username')}">
+                            <a href="#username" th:text="${#fields.errors('username')[0]}">用户名不合法</a>
+                        </li>
+                        <li th:if="${#fields.hasErrors('password')}">
+                            <a href="#password" th:text="${#fields.errors('password')[0]}">密码不合法</a>
+                        </li>
+                        <li th:if="${#fields.hasErrors('confirmPassword')}">
+                            <a href="#confirmPassword" th:text="${#fields.errors('confirmPassword')[0]}">两次密码不一致</a>
+                        </li>
+                        <li th:if="${#fields.hasErrors('phone')}">
+                            <a href="#phone" th:text="${#fields.errors('phone')[0]}">手机号格式不正确</a>
+                        </li>
+                        <li th:if="${#fields.hasErrors('nickname')}">
+                            <a href="#nickname" th:text="${#fields.errors('nickname')[0]}">昵称过长</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+                <div class="form-field">
+                    <label for="username">用户名 <span class="req" aria-hidden="true">*</span></label>
+                    <input class="form-control" id="username" type="text" th:field="*{username}"
+                           autocomplete="username" placeholder="4-20 位字母、数字或下划线" required
+                           aria-describedby="username-help username-error"
+                           th:attr="aria-invalid=${#fields.hasErrors('username')}">
+                    <p class="form-hint" id="username-help">登录时使用，注册后不可修改。</p>
+                    <p class="field-error" id="username-error" th:if="${#fields.hasErrors('username')}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/>
+                        </svg>
+                        <span th:text="${#fields.errors('username')[0]}">用户名不合法</span>
+                    </p>
+                </div>
+
+                <div class="form-field">
+                    <label for="nickname">昵称 <span class="optional">（选填）</span></label>
+                    <input class="form-control" id="nickname" type="text" th:field="*{nickname}"
+                           autocomplete="nickname" placeholder="默认与用户名相同"
+                           aria-describedby="nickname-error"
+                           th:attr="aria-invalid=${#fields.hasErrors('nickname')}">
+                    <p class="field-error" id="nickname-error" th:if="${#fields.hasErrors('nickname')}">
+                        <span th:text="${#fields.errors('nickname')[0]}">昵称过长</span>
+                    </p>
+                </div>
+
+                <div class="form-field">
+                    <label for="phone">手机号 <span class="optional">（选填）</span></label>
+                    <input class="form-control" id="phone" type="tel" th:field="*{phone}"
+                           autocomplete="tel" placeholder="11 位手机号" inputmode="numeric"
+                           aria-describedby="phone-error"
+                           th:attr="aria-invalid=${#fields.hasErrors('phone')}">
+                    <p class="field-error" id="phone-error" th:if="${#fields.hasErrors('phone')}">
+                        <span th:text="${#fields.errors('phone')[0]}">手机号格式不正确</span>
+                    </p>
+                </div>
+
+                <div class="form-field">
+                    <label for="password">密码 <span class="req" aria-hidden="true">*</span></label>
+                    <div class="input-wrap has-toggle">
+                        <input class="form-control" id="password" type="password" th:field="*{password}"
+                               autocomplete="new-password" placeholder="6-20 位" required
+                               aria-describedby="password-help password-error"
+                               th:attr="aria-invalid=${#fields.hasErrors('password')}">
+                        <button type="button" class="password-toggle" aria-controls="password"
+                                aria-pressed="false" aria-label="显示密码" data-password-toggle>
+                            <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                 stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                 stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 3l18 18"/>
+                                <path d="M10.6 6.2A9.9 9.9 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.8"/>
+                                <path d="M6.3 6.9A17.7 17.7 0 0 0 2 12s3.5 6 10 6c1.5 0 2.8-.3 4-.8"/>
+                                <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="form-hint" id="password-help">6-20 位，建议混合字母与数字。</p>
+                    <p class="field-error" id="password-error" th:if="${#fields.hasErrors('password')}">
+                        <span th:text="${#fields.errors('password')[0]}">密码不合法</span>
+                    </p>
+                </div>
+
+                <div class="form-field">
+                    <label for="confirmPassword">确认密码 <span class="req" aria-hidden="true">*</span></label>
+                    <div class="input-wrap has-toggle">
+                        <input class="form-control" id="confirmPassword" type="password"
+                               th:field="*{confirmPassword}" autocomplete="new-password"
+                               placeholder="再次输入密码" required
+                               aria-describedby="confirmPassword-error"
+                               th:attr="aria-invalid=${#fields.hasErrors('confirmPassword')}">
+                        <button type="button" class="password-toggle" aria-controls="confirmPassword"
+                                aria-pressed="false" aria-label="显示密码" data-password-toggle>
+                            <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                 stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                 stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 3l18 18"/>
+                                <path d="M10.6 6.2A9.9 9.9 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.8"/>
+                                <path d="M6.3 6.9A17.7 17.7 0 0 0 2 12s3.5 6 10 6c1.5 0 2.8-.3 4-.8"/>
+                                <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="field-error" id="confirmPassword-error" th:if="${#fields.hasErrors('confirmPassword')}">
+                        <span th:text="${#fields.errors('confirmPassword')[0]}">两次密码不一致</span>
+                    </p>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">创建读者账号</button>
+            </form>
+
+            <div class="auth-meta">
+                <span>已有账号？<a th:href="@{/login}">去登录</a></span>
+                <a th:href="@{/admin/register}">管理员注册</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">bookshop · 网上书店系统课程实验 · 阶段二</footer>
+</body>
+</html>

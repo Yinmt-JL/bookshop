@@ -9,8 +9,14 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import com.example.bookshop.common.SessionKeys;
+import com.example.bookshop.entity.Admin;
+import com.example.bookshop.entity.Reader;
+
+import jakarta.servlet.http.HttpSession;
+
 /**
- * 首页 / 系统自检页。阶段一用于验证 MVC、Thymeleaf 与 SQLite 初始化是否正常。
+ * 首页 / 系统自检页。同时用于验证 MVC、Thymeleaf、SQLite 初始化与登录态展示。
  */
 @Controller
 public class HomeController {
@@ -24,11 +30,16 @@ public class HomeController {
     }
 
     @GetMapping("/")
-    public String index(Model model) {
+    public String index(Model model, HttpSession session) {
         model.addAttribute("appName", "网上书店系统");
         model.addAttribute("javaVersion", System.getProperty("java.version"));
         model.addAttribute("osName", System.getProperty("os.name"));
         model.addAttribute("springBootVersion", SpringBootVersion.getVersion());
+
+        Reader reader = (Reader) session.getAttribute(SessionKeys.READER);
+        Admin admin = (Admin) session.getAttribute(SessionKeys.ADMIN);
+        model.addAttribute("reader", reader);
+        model.addAttribute("admin", admin);
 
         try {
             Integer tableCount = jdbcTemplate.queryForObject(

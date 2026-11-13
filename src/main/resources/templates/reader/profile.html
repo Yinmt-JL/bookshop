@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('个人中心')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="page-wrap">
+    <div class="page-head">
+        <span class="eyebrow">读者中心</span>
+        <h1>你好，<span th:text="${reader.nickname}">读者</span></h1>
+        <p>账号信息与购书余额一览。阶段三开放图书浏览与购物车。</p>
+    </div>
+
+    <div class="profile-grid">
+        <section class="profile-card" aria-labelledby="account-title">
+            <h2 id="account-title">账号信息</h2>
+            <ul class="meta-list">
+                <li><span>用户名</span><span th:text="${reader.username}">reader</span></li>
+                <li><span>昵称</span><span th:text="${reader.nickname}">读者</span></li>
+                <li><span>手机号</span>
+                    <span th:text="${reader.phone != null and !reader.phone.isEmpty() ? reader.phone : '未填写'}">未填写</span>
+                </li>
+                <li><span>注册时间</span><span th:text="${createdAtText}">2026-11-13 11:30</span></li>
+                <li><span>账号状态</span>
+                    <span th:text="${reader.status == 1 ? '正常' : '已禁用'}">正常</span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="profile-card" aria-labelledby="balance-title">
+            <h2 id="balance-title">购书余额</h2>
+            <p class="balance-big">
+                <span th:text="'¥' + ${#numbers.formatDecimal(reader.balance, 1, 2)}">¥1000.00</span>
+                <small>可用余额</small>
+            </p>
+            <p class="form-hint">注册时系统赠送 ¥1000.00，结算时从该余额扣款。</p>
+            <a class="btn btn-primary btn-block" style="margin-top: 20px;" th:href="@{/}">返回首页</a>
+        </section>
+    </div>
+
+    <section class="section">
+        <div class="empty-note">
+            图书浏览、加入购物车与结算功能将在阶段三、阶段四开放。现在可以先用管理员账号体验后台入口。
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">bookshop · 网上书店系统课程实验 · 阶段二</footer>
+</body>
+</html>

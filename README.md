@@ -11,12 +11,33 @@ Java EE 课程实验项目：一个具备完整业务闭环的网上书店后端
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
 | 一 | 工程骨架、SQLite 初始化、Git 仓库 | ✅ 已完成 |
-| 二 | 注册/登录、Session 拦截器 | ⬜ 待开始 |
-| 三 | 后台图书管理、前台图书浏览 | ⬜ |
+| 二 | 注册/登录、Session 拦截器 | ✅ 已完成 |
+| 三 | 后台图书管理、前台图书浏览 | ⬜ 待开始 |
 | 四 | 购物车、结算支付、订单 | ⬜ |
 | 五 | 测试、界面打磨、实验报告 | ⬜ |
 
-阶段一交付内容：Maven 工程、6 张表的 SQLite 脚本、统一返回/异常/错误码骨架、BCrypt 配置、MyBatis-Plus 分页配置、SQLite TypeHandler 与时间填充器、系统自检首页。
+**阶段一**：Maven 工程、6 张表的 SQLite 脚本、统一返回/异常/错误码骨架、BCrypt 配置、MyBatis-Plus 分页配置、SQLite TypeHandler 与时间填充器、系统自检首页。
+
+**阶段二**：读者注册（赠 ¥1000）、管理员注册、读者/管理员双入口登录、退出、两个 HandlerInterceptor、个人中心与后台首页、完整设计系统（teal/orange 令牌、可见焦点、错误摘要、密码可见切换）。
+
+## 默认账号
+
+| 角色 | 账号 | 密码 | 说明 |
+| --- | --- | --- | --- |
+| 管理员 | `admin` | `admin123` | 首次启动自动创建（`AdminInitializer`），密码为 BCrypt 动态生成 |
+| 读者 | — | — | 通过 `/register` 自助注册，注册即到账 ¥1000.00 |
+
+## 页面入口
+
+| 路径 | 说明 | 权限 |
+| --- | --- | --- |
+| `/` | 首页 / 系统自检 | 公开 |
+| `/register` | 读者注册 | 公开 |
+| `/login` | 读者登录 | 公开 |
+| `/profile` | 个人中心（余额、账号信息） | 读者 |
+| `/admin/register` | 管理员注册 | 公开 |
+| `/admin/login` | 管理员登录 | 公开 |
+| `/admin` | 后台首页 | 管理员 |
 
 ## 环境要求
 
@@ -43,9 +64,22 @@ $env:JAVA_HOME = 'D:\Java'
 & 'D:\Java\bin\java.exe' -jar target\bookshop-0.0.1-SNAPSHOT.jar
 ```
 
-浏览器打开 <http://localhost:8080>，能看到「工程骨架已就绪」且状态为「数据库连接正常 · 6 张表 · 10 本样例图书」即表示环境正常。
+浏览器打开 <http://localhost:8080>，能看到「数据库连接正常 · 6 张表 · 10 本样例图书」即表示环境正常。
 
 > IDEA 中打开项目后：`Project Structure → SDK = 17`、`Maven → Maven home = Bundled (3.9.9)`、`Runner JRE = 17`，然后运行 `BookshopApplication`。
+
+## 安全设计要点
+
+| 项 | 做法 |
+| --- | --- |
+| 密码存储 | BCrypt（cost=10），数据库中只存哈希，日志与页面均不输出 |
+| 会话固定 | 登录成功后 `invalidate()` 旧 Session，再新建 Session 写入登录态 |
+| SessionId 传递 | `server.servlet.session.tracking-modes: cookie`，禁止 `;jsessionid` 出现在 URL |
+| 登录拦截 | `ReaderLoginInterceptor` / `AdminLoginInterceptor`；页面 302 跳登录页，API 返回 401 JSON |
+| 角色隔离 | 读者只认 `SESSION_READER`，后台只认 `SESSION_ADMIN`，互不串用 |
+| 账号枚举 | 用户不存在与密码错误返回同一提示「用户名或密码错误」 |
+| 开放重定向 | 登录后的 `redirect` 参数只接受站内相对路径，其余回退到默认页 |
+| CSRF | `SameSite=Lax` + 全部写操作走 POST |
 
 ## 数据库
 
@@ -67,14 +101,35 @@ bookshop/
 │  ├─ BookshopApplication.java
 │  ├─ common/                # Result / ResultCode / BusinessException / SessionKeys
 │  ├─ common/handler/        # SQLite 时间类型处理器、自动填充器
-│  ├─ config/                # BCrypt、MyBatis-Plus 分页
-│  └─ controller/            # HomeController（系统自检页）
+│  ├─ config/                # BCrypt、MyBatis-Plus 分页、拦截器注册、默认管理员
+│  ├─ controller/            # 首页、注册登录、个人中心、后台首页
+│  ├─ dto/                   # RegisterDTO / AdminRegisterDTO / LoginDTO
+│  ├─ entity/                # Reader / Admin
+│  ├─ interceptor/           # 读者与管理员登录拦截器
+│  ├─ mapper/                # MyBatis-Plus Mapper
+│  └─ service/ + impl/       # AuthService
 ├─ src/main/resources/
 │  ├─ application.yml
 │  ├─ schema.sql / data.sql
-│  └─ templates/index.html
+│  ├─ static/css/app.css     # 设计系统（令牌化配色与组件）
+│  ├─ static/js/auth.js      # 错误摘要聚焦、密码可见切换、防重复提交
+│  └─ templates/
+│     ├─ fragments/layout.html
+│     ├─ auth/               # login / register / admin-login / admin-register
+│     ├─ reader/profile.html
+│     ├─ admin/index.html
+│     └─ index.html
 └─ pom.xml
 ```
+
+## 开发中踩到的坑
+
+| 问题 | 原因 | 解决 |
+| --- | --- | --- |
+| 入库中文乱码 | `spring.sql.init` 按平台默认 GBK 读取 UTF-8 脚本 | 显式配置 `spring.sql.init.encoding: UTF-8` |
+| 登录后 500，路径出现 `;jsessionid=` | Tomcat 在 Cookie 未确认时做 URL 重写；该路径绕过 Controller 直接命中欢迎页模板，model 为空 | 配置 `tracking-modes: cookie`；同时模板对 null 做防御 |
+| 错误摘要块报 `Could not bind form errors` | `#fields.hasAnyErrors()` 在 `<form th:object>` 之外求值 | 把摘要块移入 form 内部 |
+| 模板 `EL1001E: cannot convert null to boolean` | 三元表达式遇到 null | 改为 `${dbOk != null and dbOk ? ... }` |
 
 ## 文档
 
