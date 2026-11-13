@@ -1,16 +1,9 @@
-# Compiled class file
+# ---------- 构建产物 ----------
+target/
 *.class
+!.mvn/wrapper/maven-wrapper.jar
 
-# Log file
-*.log
-
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
+# ---------- 打包文件 ----------
 *.jar
 *.war
 *.nar
@@ -19,6 +12,39 @@
 *.tar.gz
 *.rar
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+# ---------- 日志与 JVM 崩溃文件 ----------
+logs/
+*.log
 hs_err_pid*
 replay_pid*
+
+# ---------- IDE ----------
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.vscode/
+*.ctxt
+.mtj.tmp/
+
+# ---------- SQLite 数据库（运行时生成，不提交） ----------
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# ---------- Obsidian（笔记软件的本地配置与缓存） ----------
+.obsidian/
+.trash/
+.obsidian.bak/
+
+# ---------- AI / 编辑器工具目录 ----------
+.claude/
+.agents/
+.claudian/
+
+# ---------- 操作系统 ----------
+.DS_Store
+Thumbs.db
+desktop.ini

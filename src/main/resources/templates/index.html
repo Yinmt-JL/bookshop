@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${appName} + ' · 系统自检'">网上书店系统 · 系统自检</title>
+    <style>
+        :root {
+            --green: #2F5D50;
+            --gold: #C8A96A;
+            --bg: #F7F5F0;
+            --text: #1F2421;
+            --muted: #6B716D;
+            --ok: #2E7D32;
+            --bad: #C0392B;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+            color: var(--text);
+            background: radial-gradient(circle at 12% 8%, #EFE9DC 0, var(--bg) 45%, #F2EFE8 100%);
+        }
+        .wrap { max-width: 980px; margin: 0 auto; padding: 56px 24px 72px; }
+        .eyebrow {
+            display: inline-flex; gap: 8px; align-items: center;
+            padding: 6px 14px; border-radius: 999px;
+            background: rgba(47, 93, 80, .1); color: var(--green);
+            font-size: 13px; letter-spacing: .08em;
+        }
+        h1 { font-size: 44px; line-height: 1.25; margin: 22px 0 10px; letter-spacing: -.02em; }
+        h1 span { color: var(--green); }
+        .lead { color: var(--muted); font-size: 16px; margin: 0 0 34px; max-width: 640px; }
+        .status {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 10px 18px; border-radius: 10px; font-weight: 600;
+            background: #fff; border: 1px solid #E4DFD3;
+            box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        }
+        .dot { width: 9px; height: 9px; border-radius: 50%; background: #bbb; }
+        .dot.ok { background: var(--ok); box-shadow: 0 0 0 4px rgba(46,125,50,.14); }
+        .dot.bad { background: var(--bad); box-shadow: 0 0 0 4px rgba(192,57,43,.14); }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 36px 0 8px; }
+        .card {
+            background: #fff; border: 1px solid #E9E4D8; border-radius: 12px;
+            padding: 22px; box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        }
+        .card .label { font-size: 12px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+        .card .value { font-size: 26px; font-weight: 700; margin-top: 8px; }
+        .card .value small { font-size: 13px; color: var(--muted); font-weight: 500; }
+        .panel {
+            margin-top: 26px; background: #fff; border: 1px solid #E9E4D8; border-radius: 12px;
+            padding: 8px 24px; box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        }
+        .row { display: flex; justify-content: space-between; gap: 20px; padding: 15px 0; border-bottom: 1px solid #F0ECE3; font-size: 14px; }
+        .row:last-child { border-bottom: none; }
+        .row .k { color: var(--muted); }
+        .row .v { font-weight: 600; text-align: right; word-break: break-all; }
+        .roadmap { margin-top: 30px; color: var(--muted); font-size: 14px; }
+        .roadmap b { color: var(--green); }
+        footer { margin-top: 40px; color: #9AA09B; font-size: 12px; }
+        @media (max-width: 760px) {
+            h1 { font-size: 32px; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="eyebrow">JAVA EE 课程实验 · 阶段一</div>
+    <h1><span th:text="${appName}">网上书店系统</span><br>工程骨架已就绪</h1>
+    <p class="lead">
+        Spring Boot 3 + SQLite + Thymeleaf 的最小可运行骨架。
+        本页同时作为系统自检：能正常打开，说明 MVC、模板引擎与数据库初始化均已打通。
+    </p>
+
+    <div class="status">
+        <span class="dot" th:classappend="${dbOk ? 'ok' : 'bad'}"></span>
+        <span th:if="${dbOk}">数据库连接正常 · <span th:text="${tableCount}">6</span> 张表 · <span th:text="${bookCount}">10</span> 本样例图书</span>
+        <span th:unless="${dbOk}">数据库异常：<span th:text="${dbError}">-</span></span>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="label">Java</div>
+            <div class="value" th:text="${javaVersion}">17</div>
+            <div class="label" style="margin-top:8px" th:text="${osName}">Windows</div>
+        </div>
+        <div class="card">
+            <div class="label">Spring Boot</div>
+            <div class="value" th:text="${springBootVersion}">3.2.5</div>
+            <div class="label" style="margin-top:8px">Web · Thymeleaf · Validation</div>
+        </div>
+        <div class="card">
+            <div class="label">Database</div>
+            <div class="value" th:text="${dbOk ? 'SQLite' : '未连接'}">SQLite</div>
+            <div class="label" style="margin-top:8px">data/bookshop.db</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="row">
+            <span class="k">工程阶段</span>
+            <span class="v">阶段一 · 环境与骨架（D1–D2）</span>
+        </div>
+        <div class="row">
+            <span class="k">已建数据表</span>
+            <span class="v">reader · admin · book · cart_item · orders · order_item</span>
+        </div>
+        <div class="row">
+            <span class="k">数据库重置</span>
+            <span class="v">停止应用后删除 data/bookshop.db*，重启自动重建</span>
+        </div>
+        <div class="row">
+            <span class="k">下一步</span>
+            <span class="v">阶段二 · 注册登录与 Session 拦截器</span>
+        </div>
+    </div>
+
+    <p class="roadmap">
+        进度：<b>阶段一完成</b> → 用户体系 → 图书管理 → 购物车 → 结算支付 → 测试与报告
+    </p>
+
+    <footer>bookshop · 网上书店系统课程实验 · 2026</footer>
+</div>
+</body>
+</html>
