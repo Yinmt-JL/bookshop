@@ -12,13 +12,15 @@ Java EE 课程实验项目：一个具备完整业务闭环的网上书店后端
 | --- | --- | --- |
 | 一 | 工程骨架、SQLite 初始化、Git 仓库 | ✅ 已完成 |
 | 二 | 注册/登录、Session 拦截器 | ✅ 已完成 |
-| 三 | 后台图书管理、前台图书浏览 | ⬜ 待开始 |
-| 四 | 购物车、结算支付、订单 | ⬜ |
+| 三 | 后台图书管理、前台图书浏览 | ✅ 已完成 |
+| 四 | 购物车、结算支付、订单 | ⬜ 待开始 |
 | 五 | 测试、界面打磨、实验报告 | ⬜ |
 
 **阶段一**：Maven 工程、6 张表的 SQLite 脚本、统一返回/异常/错误码骨架、BCrypt 配置、MyBatis-Plus 分页配置、SQLite TypeHandler 与时间填充器、系统自检首页。
 
 **阶段二**：读者注册（赠 ¥1000）、管理员注册、读者/管理员双入口登录、退出、两个 HandlerInterceptor、个人中心与后台首页、完整设计系统（teal/orange 令牌、可见焦点、错误摘要、密码可见切换）。
+
+**阶段三**：后台图书增删改查、上下架切换、关键字搜索与分页、库存预警；前台在售图书卡片列表、关键字搜索、缺货禁用、空状态；统一的分页组件与 Flash 提示。
 
 ## 默认账号
 
@@ -35,9 +37,13 @@ Java EE 课程实验项目：一个具备完整业务闭环的网上书店后端
 | `/register` | 读者注册 | 公开 |
 | `/login` | 读者登录 | 公开 |
 | `/profile` | 个人中心（余额、账号信息） | 读者 |
+| `/books` | 全部在售图书（搜索、分页） | 读者 |
 | `/admin/register` | 管理员注册 | 公开 |
 | `/admin/login` | 管理员登录 | 公开 |
 | `/admin` | 后台首页 | 管理员 |
+| `/admin/books` | 图书管理（搜索、筛选、分页） | 管理员 |
+| `/admin/books/new` | 新增图书 | 管理员 |
+| `/admin/books/{id}/edit` | 编辑图书 | 管理员 |
 
 ## 环境要求
 
@@ -102,22 +108,25 @@ bookshop/
 │  ├─ common/                # Result / ResultCode / BusinessException / SessionKeys
 │  ├─ common/handler/        # SQLite 时间类型处理器、自动填充器
 │  ├─ config/                # BCrypt、MyBatis-Plus 分页、拦截器注册、默认管理员
-│  ├─ controller/            # 首页、注册登录、个人中心、后台首页
-│  ├─ dto/                   # RegisterDTO / AdminRegisterDTO / LoginDTO
-│  ├─ entity/                # Reader / Admin
+│  ├─ controller/            # 首页、注册登录、个人中心、后台首页、后台图书、前台图书
+│  ├─ dto/                   # RegisterDTO / AdminRegisterDTO / LoginDTO / BookFormDTO
+│  ├─ entity/                # Reader / Admin / Book
 │  ├─ interceptor/           # 读者与管理员登录拦截器
-│  ├─ mapper/                # MyBatis-Plus Mapper
-│  └─ service/ + impl/       # AuthService
+│  ├─ mapper/                # MyBatis-Plus Mapper（含条件扣减库存 SQL）
+│  └─ service/ + impl/       # AuthService / BookService
 ├─ src/main/resources/
 │  ├─ application.yml
 │  ├─ schema.sql / data.sql
-│  ├─ static/css/app.css     # 设计系统（令牌化配色与组件）
-│  ├─ static/js/auth.js      # 错误摘要聚焦、密码可见切换、防重复提交
+│  ├─ static/css/app.css          # 设计令牌与基础组件
+│  ├─ static/css/components.css   # 表格、工具条、分页、表单卡片、空状态
+│  ├─ static/css/books.css        # 图书卡片网格
+│  ├─ static/js/app.js            # 错误摘要聚焦、密码切换、删除确认、Flash 自动消失
 │  └─ templates/
-│     ├─ fragments/layout.html
-│     ├─ auth/               # login / register / admin-login / admin-register
+│     ├─ fragments/layout.html    # 导航、Flash、分页三个片段
+│     ├─ auth/                    # login / register / admin-login / admin-register
+│     ├─ book/list.html           # 前台图书浏览
 │     ├─ reader/profile.html
-│     ├─ admin/index.html
+│     ├─ admin/                   # index / book-list / book-form
 │     └─ index.html
 └─ pom.xml
 ```
@@ -130,6 +139,7 @@ bookshop/
 | 登录后 500，路径出现 `;jsessionid=` | Tomcat 在 Cookie 未确认时做 URL 重写；该路径绕过 Controller 直接命中欢迎页模板，model 为空 | 配置 `tracking-modes: cookie`；同时模板对 null 做防御 |
 | 错误摘要块报 `Could not bind form errors` | `#fields.hasAnyErrors()` 在 `<form th:object>` 之外求值 | 把摘要块移入 form 内部 |
 | 模板 `EL1001E: cannot convert null to boolean` | 三元表达式遇到 null | 改为 `${dbOk != null and dbOk ? ... }` |
+| `mvn clean` 报 `Failed to delete target/...` | 工作区根目录残留一条 “Everyone 拒绝删除子项” 的继承权限规则，`target/` 子目录受影响 | 用 `mvn spring-boot:run` 直接运行（不需要 repackage）；如需打 jar，先手动删除 `target/` 或更换构建目录 |
 
 ## 文档
 

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${editMode} ? '编辑图书' : '新增图书')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="page-wrap">
+    <nav class="breadcrumb" aria-label="面包屑">
+        <a th:href="@{/admin/books}">图书管理</a>
+        <span aria-hidden="true">/</span>
+        <span th:text="${editMode} ? '编辑图书' : '新增图书'">新增图书</span>
+    </nav>
+
+    <div class="page-head">
+        <div>
+            <h1 th:text="${editMode} ? '编辑图书' : '新增图书'">新增图书</h1>
+            <p th:if="${editMode}">修改后前台立即生效；已产生的订单保留原书名与价格快照。</p>
+            <p th:unless="${editMode}">填写图书信息，保存后可继续编辑或返回列表。</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/admin/books}">返回列表</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <form class="form-card" method="post" th:object="${bookForm}" data-submit-once novalidate
+          th:action="${editMode} ? @{/admin/books/{id}(id=${bookForm.id})} : @{/admin/books}">
+
+        <div class="alert alert-error form-alert" role="alert" tabindex="-1" data-form-alert
+             th:if="${#fields.hasAnyErrors()}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/>
+            </svg>
+            <div>
+                <strong>请检查以下内容</strong>
+                <ul>
+                    <li th:if="${#fields.hasErrors('title')}">
+                        <a href="#title" th:text="${#fields.errors('title')[0]}">请输入书名</a>
+                    </li>
+                    <li th:if="${#fields.hasErrors('price')}">
+                        <a href="#price" th:text="${#fields.errors('price')[0]}">价格不合法</a>
+                    </li>
+                    <li th:if="${#fields.hasErrors('stock')}">
+                        <a href="#stock" th:text="${#fields.errors('stock')[0]}">库存不合法</a>
+                    </li>
+                    <li th:if="${#fields.hasErrors('status')}">
+                        <a href="#status" th:text="${#fields.errors('status')[0]}">请选择状态</a>
+                    </li>
+                    <li th:if="${#fields.hasErrors('author')}">
+                        <a href="#author" th:text="${#fields.errors('author')[0]}">作者过长</a>
+                    </li>
+                    <li th:if="${#fields.hasErrors('publisher')}">
+                        <a href="#publisher" th:text="${#fields.errors('publisher')[0]}">出版社过长</a>
+                    </li>
+                    <li th:if="${#fields.hasErrors('isbn')}">
+                        <a href="#isbn" th:text="${#fields.errors('isbn')[0]}">ISBN 过长</a>
+                    </li>
+                    <li th:if="${#fields.hasErrors('category')}">
+                        <a href="#category" th:text="${#fields.errors('category')[0]}">分类过长</a>
+                    </li>
+                    <li th:if="${#fields.hasErrors('coverUrl')}">
+                        <a href="#coverUrl" th:text="${#fields.errors('coverUrl')[0]}">封面地址过长</a>
+                    </li>
+                    <li th:if="${#fields.hasErrors('description')}">
+                        <a href="#description" th:text="${#fields.errors('description')[0]}">简介过长</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <fieldset class="form-section">
+            <legend>基本信息</legend>
+
+            <div class="form-field">
+                <label for="title">书名 <span class="req" aria-hidden="true">*</span></label>
+                <input class="form-control" id="title" type="text" th:field="*{title}"
+                       placeholder="例如：Java 核心技术 卷I" required maxlength="200"
+                       aria-describedby="title-error"
+                       th:attr="aria-invalid=${#fields.hasErrors('title')}">
+                <p class="field-error" id="title-error" th:if="${#fields.hasErrors('title')}">
+                    <span th:text="${#fields.errors('title')[0]}">请输入书名</span>
+                </p>
+            </div>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="author">作者</label>
+                    <input class="form-control" id="author" type="text" th:field="*{author}"
+                           placeholder="作者姓名" maxlength="100"
+                           th:attr="aria-invalid=${#fields.hasErrors('author')}">
+                    <p class="field-error" th:if="${#fields.hasErrors('author')}">
+                        <span th:text="${#fields.errors('author')[0]}">作者过长</span>
+                    </p>
+                </div>
+                <div class="form-field">
+                    <label for="publisher">出版社</label>
+                    <input class="form-control" id="publisher" type="text" th:field="*{publisher}"
+                           placeholder="出版社名称" maxlength="100"
+                           th:attr="aria-invalid=${#fields.hasErrors('publisher')}">
+                    <p class="field-error" th:if="${#fields.hasErrors('publisher')}">
+                        <span th:text="${#fields.errors('publisher')[0]}">出版社过长</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="isbn">ISBN</label>
+                    <input class="form-control" id="isbn" type="text" th:field="*{isbn}"
+                           placeholder="13 位书号" maxlength="20"
+                           th:attr="aria-invalid=${#fields.hasErrors('isbn')}">
+                    <p class="field-error" th:if="${#fields.hasErrors('isbn')}">
+                        <span th:text="${#fields.errors('isbn')[0]}">ISBN 过长</span>
+                    </p>
+                </div>
+                <div class="form-field">
+                    <label for="category">分类</label>
+                    <input class="form-control" id="category" type="text" th:field="*{category}"
+                           list="category-options" placeholder="例如：计算机" maxlength="50"
+                           th:attr="aria-invalid=${#fields.hasErrors('category')}">
+                    <datalist id="category-options">
+                        <option th:each="c : ${categories}" th:value="${c}"></option>
+                    </datalist>
+                    <p class="field-error" th:if="${#fields.hasErrors('category')}">
+                        <span th:text="${#fields.errors('category')[0]}">分类过长</span>
+                    </p>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+            <legend>价格与库存</legend>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="price">价格（元） <span class="req" aria-hidden="true">*</span></label>
+                    <input class="form-control" id="price" type="number" th:field="*{price}"
+                           step="0.01" min="0.01" placeholder="0.00" required
+                           aria-describedby="price-help price-error"
+                           th:attr="aria-invalid=${#fields.hasErrors('price')}">
+                    <p class="form-hint" id="price-help">最多两位小数，必须大于 0。</p>
+                    <p class="field-error" id="price-error" th:if="${#fields.hasErrors('price')}">
+                        <span th:text="${#fields.errors('price')[0]}">价格不合法</span>
+                    </p>
+                </div>
+                <div class="form-field">
+                    <label for="stock">库存数量 <span class="req" aria-hidden="true">*</span></label>
+                    <input class="form-control" id="stock" type="number" th:field="*{stock}"
+                           step="1" min="0" max="99999" placeholder="0" required
+                           aria-describedby="stock-help stock-error"
+                           th:attr="aria-invalid=${#fields.hasErrors('stock')}">
+                    <p class="form-hint" id="stock-help">库存低于 5 本时列表会标红提醒。</p>
+                    <p class="field-error" id="stock-error" th:if="${#fields.hasErrors('stock')}">
+                        <span th:text="${#fields.errors('stock')[0]}">库存不合法</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label for="status">上架状态 <span class="req" aria-hidden="true">*</span></label>
+                <select class="form-control" id="status" th:field="*{status}" required
+                        aria-describedby="status-help"
+                        th:attr="aria-invalid=${#fields.hasErrors('status')}">
+                    <option th:value="1">上架（前台可见、可加购）</option>
+                    <option th:value="0">下架（前台不可见）</option>
+                </select>
+                <p class="form-hint" id="status-help">下架不会删除图书，可随时重新上架。</p>
+                <p class="field-error" th:if="${#fields.hasErrors('status')}">
+                    <span th:text="${#fields.errors('status')[0]}">请选择状态</span>
+                </p>
+            </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+            <legend>展示信息</legend>
+
+            <div class="form-field">
+                <label for="coverUrl">封面地址 <span class="optional">（选填）</span></label>
+                <input class="form-control" id="coverUrl" type="url" th:field="*{coverUrl}"
+                       placeholder="https://..." maxlength="255"
+                       aria-describedby="coverUrl-help"
+                       th:attr="aria-invalid=${#fields.hasErrors('coverUrl')}">
+                <p class="form-hint" id="coverUrl-help">留空时前台显示书名首字的占位封面。</p>
+                <p class="field-error" th:if="${#fields.hasErrors('coverUrl')}">
+                    <span th:text="${#fields.errors('coverUrl')[0]}">封面地址过长</span>
+                </p>
+            </div>
+
+            <div class="form-field">
+                <label for="description">简介 <span class="optional">（选填）</span></label>
+                <textarea class="form-control" id="description" th:field="*{description}"
+                          rows="4" maxlength="500" placeholder="一句话介绍这本书"
+                          aria-describedby="description-help"
+                          th:attr="aria-invalid=${#fields.hasErrors('description')}"></textarea>
+                <p class="form-hint" id="description-help">最多 500 个字符。</p>
+                <p class="field-error" th:if="${#fields.hasErrors('description')}">
+                    <span th:text="${#fields.errors('description')[0]}">简介过长</span>
+                </p>
+            </div>
+        </fieldset>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"
+                    th:text="${editMode} ? '保存修改' : '创建图书'">创建图书</button>
+            <a class="btn btn-ghost" th:href="@{/admin/books}">取消</a>
+        </div>
+    </form>
+</main>
+
+<footer class="site-footer">bookshop · 后台管理 · 阶段三</footer>
+</body>
+</html>

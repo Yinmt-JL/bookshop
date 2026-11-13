@@ -8,7 +8,7 @@
     <div class="page-head">
         <span class="eyebrow">后台管理</span>
         <h1>欢迎回来，<span th:text="${admin.realName}">管理员</span></h1>
-        <p>管理员账号：<span th:text="${admin.username}">admin</span> · 阶段三将开放图书管理与订单查询。</p>
+        <p>管理员账号：<span th:text="${admin.username}">admin</span> · 图书管理已开放，订单与看板将在阶段四上线。</p>
     </div>
 
     <div class="card-grid">
@@ -16,7 +16,8 @@
             <span class="step">01</span>
             <h3>图书管理</h3>
             <p>新增、编辑、删除图书，维护库存与上下架状态。</p>
-            <p class="form-hint" style="margin-top: 10px;">阶段三开放</p>
+            <a class="btn btn-primary btn-sm" style="margin-top: 12px;"
+               th:href="@{/admin/books}">进入图书管理</a>
         </article>
         <article class="info-card">
             <span class="step">02</span>

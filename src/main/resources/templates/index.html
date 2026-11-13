@@ -7,7 +7,7 @@
 <main class="home-wrap">
     <section class="hero">
         <div>
-            <span class="eyebrow">Java EE 课程实验 · 阶段二完成</span>
+            <span class="eyebrow">Java EE 课程实验 · 阶段三完成</span>
             <h1>网上书店系统<br><span>从注册到购书，闭环成型。</span></h1>
             <p class="hero-lead">
                 Spring Boot 3 + SQLite + Thymeleaf 搭建的网上书店。读者注册即赠 ¥1000.00 购书款，
@@ -19,7 +19,8 @@
                     <a class="btn btn-ghost" th:href="@{/login}">读者登录</a>
                 </th:block>
                 <th:block th:if="${reader != null}">
-                    <a class="btn btn-primary" th:href="@{/profile}">进入个人中心</a>
+                    <a class="btn btn-primary" th:href="@{/books}">开始选购图书</a>
+                    <a class="btn btn-ghost" th:href="@{/profile}">个人中心</a>
                     <a class="btn btn-ghost" th:href="@{/register}">注册新读者</a>
                 </th:block>
                 <th:block th:if="${admin != null}">
@@ -76,8 +77,8 @@
 
     <section class="section">
         <div class="section-head">
-            <h2>阶段二完成的能力</h2>
-            <p>账号体系 + 登录拦截 + 数据库持久化</p>
+            <h2>已完成的能力</h2>
+            <p>账号体系 + 登录拦截 + 图书管理 + 前台浏览</p>
         </div>
         <div class="card-grid">
             <article class="info-card">
@@ -92,8 +93,8 @@
             </article>
             <article class="info-card">
                 <span class="step">03</span>
-                <h3>权限拦截</h3>
-                <p>两个 HandlerInterceptor 守护受保护路径；页面 302 跳登录，接口返回 401 JSON。</p>
+                <h3>图书管理</h3>
+                <p>后台增删改查、上下架切换、库存预警；前台只展示在售图书并支持关键字搜索。</p>
             </article>
         </div>
     </section>
@@ -101,7 +102,7 @@
     <section class="panel" aria-labelledby="check-title">
         <div class="panel-row">
             <span class="k" id="check-title">工程阶段</span>
-            <span class="v">阶段二 · 注册登录与 Session 拦截器</span>
+            <span class="v">阶段三 · 图书管理与前台浏览</span>
         </div>
         <div class="panel-row">
             <span class="k">受保护路径</span>
@@ -118,6 +119,6 @@
     </section>
 </main>
 
-<footer class="site-footer">bookshop · 网上书店系统课程实验 · 阶段二</footer>
+<footer class="site-footer">bookshop · 网上书店系统课程实验 · 阶段三</footer>
 </body>
 </html>
