@@ -20,8 +20,9 @@
         </div>
     </div>
 
-    <form class="toolbar" method="get" th:action="@{/books}" role="search">
-        <div class="toolbar-field grow">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <form class="toolbar" method="get" th:action="@{/books}" role="search">        <div class="toolbar-field grow">
             <label class="sr-only" for="keyword">搜索图书</label>
             <input class="form-control" id="keyword" type="search" name="keyword"
                    th:value="${keyword}" placeholder="搜索书名、作者或分类">
@@ -57,8 +58,13 @@
                     <span class="book-price" th:text="'¥' + ${#numbers.formatDecimal(book.price, 1, 2)}">¥0.00</span>
                     <button type="button" class="btn btn-primary btn-sm" disabled
                             th:if="${book.soldOut}" title="该书暂时缺货">暂时缺货</button>
-                    <button type="button" class="btn btn-primary btn-sm" disabled
-                            th:unless="${book.soldOut}" title="购物车功能在阶段四开放">加入购物车</button>
+                    <form class="inline-form" method="post" th:action="@{/cart/add}"
+                          th:unless="${book.soldOut}" data-submit-once>
+                        <input type="hidden" name="bookId" th:value="${book.id}">
+                        <input type="hidden" name="quantity" value="1">
+                        <input type="hidden" name="from" value="/books">
+                        <button type="submit" class="btn btn-primary btn-sm">加入购物车</button>
+                    </form>
                 </div>
             </div>
         </article>
@@ -77,11 +83,11 @@
         <a class="btn btn-ghost" th:href="@{/books}" th:if="${keyword != ''}">查看全部图书</a>
     </div>
 
-    <div th:replace="~{fragments/layout :: pager(${nav}, ${keyword}, ${status})}"></div>
+    <div th:replace="~{fragments/layout :: pager(${nav}, ${pagerBase})}"></div>
 
     <p class="list-meta" th:if="${page.total > 0}">
         第 <span th:text="${page.current}">1</span> / <span th:text="${page.pages}">1</span> 页
-        · 购物车与结算将在阶段四开放
+        · 加入购物车后可用注册赠送的余额结算
     </p>
 </main>
 

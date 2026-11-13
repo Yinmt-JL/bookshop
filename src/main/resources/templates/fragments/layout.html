@@ -11,6 +11,7 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <link rel="stylesheet" th:href="@{/css/components.css}">
     <link rel="stylesheet" th:href="@{/css/books.css}">
+    <link rel="stylesheet" th:href="@{/css/cart.css}">
     <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
@@ -41,6 +42,13 @@
             <th:block th:if="${session.SESSION_READER != null}">
                 <a th:href="@{/books}" class="nav-link"
                    th:classappend="${activeNav == 'books'} ? 'is-active'">全部图书</a>
+                <a th:href="@{/cart}" class="nav-link cart-link"
+                   th:classappend="${activeNav == 'cart'} ? 'is-active'">
+                    购物车
+                    <span class="cart-badge" th:if="${cartCount > 0}" th:text="${cartCount}">0</span>
+                </a>
+                <a th:href="@{/orders}" class="nav-link"
+                   th:classappend="${activeNav == 'orders'} ? 'is-active'">我的订单</a>
                 <a th:href="@{/profile}" class="nav-link"
                    th:classappend="${activeNav == 'profile'} ? 'is-active'">个人中心</a>
                 <span class="balance-chip" th:with="r=${session.SESSION_READER}">
@@ -56,6 +64,8 @@
                    th:classappend="${activeNav == 'admin'} ? 'is-active'">后台首页</a>
                 <a th:href="@{/admin/books}" class="nav-link"
                    th:classappend="${activeNav == 'admin-books'} ? 'is-active'">图书管理</a>
+                <a th:href="@{/admin/orders}" class="nav-link"
+                   th:classappend="${activeNav == 'admin-orders'} ? 'is-active'">订单管理</a>
                 <span class="balance-chip admin-chip"
                       th:text="'管理员 · ' + ${session.SESSION_ADMIN.realName}">管理员</span>
                 <form th:action="@{/admin/logout}" method="post" class="inline-form">
@@ -84,11 +94,12 @@
     </div>
 </div>
 
-<!-- 分页条：URL 保留 keyword / status 等筛选参数 -->
-<nav th:fragment="pager(nav, keyword, status)" class="pager" aria-label="分页导航"
-     th:if="${nav != null and nav.visible}">
+<!-- 分页条：pagerBase 为已拼好筛选参数的基础 URL，页码在此追加 -->
+<nav th:fragment="pager(nav, pagerBase)" class="pager" aria-label="分页导航"
+     th:if="${nav != null and nav.visible}"
+     th:with="sep=${pagerBase.contains('?')} ? '&amp;' : '?'">
     <a class="pager-btn" th:if="${nav.hasPrev}"
-       th:href="@{''(keyword=${keyword}, status=${status}, page=${nav.prev})}"
+       th:href="${pagerBase + sep + 'page=' + nav.prev}"
        rel="prev">上一页</a>
     <span class="pager-btn is-disabled" th:unless="${nav.hasPrev}" aria-hidden="true">上一页</span>
 
@@ -96,7 +107,7 @@
         <li th:each="item : ${nav.items}">
             <span class="pager-gap" th:if="${item == null}" aria-hidden="true">…</span>
             <a th:if="${item != null and item != nav.current}"
-               th:href="@{''(keyword=${keyword}, status=${status}, page=${item})}"
+               th:href="${pagerBase + sep + 'page=' + item}"
                th:text="${item}"
                th:attr="aria-label='第 ' + ${item} + ' 页'">2</a>
             <span th:if="${item != null and item == nav.current}"
@@ -106,7 +117,7 @@
     </ul>
 
     <a class="pager-btn" th:if="${nav.hasNext}"
-       th:href="@{''(keyword=${keyword}, status=${status}, page=${nav.next})}"
+       th:href="${pagerBase + sep + 'page=' + nav.next}"
        rel="next">下一页</a>
     <span class="pager-btn is-disabled" th:unless="${nav.hasNext}" aria-hidden="true">下一页</span>
 </nav>

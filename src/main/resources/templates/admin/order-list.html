@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('订单管理')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="page-wrap wide">
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">后台管理</span>
+            <h1>订单管理</h1>
+            <p>共 <strong th:text="${page.total}">0</strong> 笔订单，按下单时间倒序。</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/admin/books}">图书管理</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <form class="toolbar" method="get" th:action="@{/admin/orders}" role="search">
+        <div class="toolbar-field grow">
+            <label class="sr-only" for="keyword">搜索订单号</label>
+            <input class="form-control" id="keyword" type="search" name="keyword"
+                   th:value="${keyword}" placeholder="按订单号搜索，例如 BO2026">
+        </div>
+        <button type="submit" class="btn btn-primary">搜索</button>
+        <a class="btn btn-ghost" th:href="@{/admin/orders}" th:if="${keyword != ''}">重置</a>
+    </form>
+
+    <div class="table-wrap" th:if="${page.records.size() > 0}">
+        <table class="data-table">
+            <caption class="sr-only">订单列表</caption>
+            <thead>
+            <tr>
+                <th scope="col">订单号</th>
+                <th scope="col">下单时间</th>
+                <th scope="col" class="num">件数</th>
+                <th scope="col" class="num">金额</th>
+                <th scope="col">状态</th>
+                <th scope="col">明细</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${page.records}">
+                <td class="cell-title" th:text="${order.orderNo}">BO000</td>
+                <td th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}">-</td>
+                <td class="num" th:text="${order.itemCount}">0</td>
+                <td class="num" th:text="'¥' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">¥0.00</td>
+                <td>
+                    <span class="badge badge-ok" th:text="${order.status == 'PAID' ? '已支付' : order.status}">已支付</span>
+                </td>
+                <td>
+                    <ul class="mini-items">
+                        <li th:each="it : ${order.items}">
+                            <span th:text="${it.bookTitle}">书名</span>
+                            <span th:text="'×' + ${it.quantity}">×1</span>
+                        </li>
+                    </ul>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty-state" th:if="${page.records.isEmpty()}">
+        <p class="empty-title" th:if="${keyword != ''}">没有匹配的订单</p>
+        <p class="empty-title" th:unless="${keyword != ''}">还没有订单</p>
+        <p class="empty-hint" th:if="${keyword != ''}">换个订单号片段试试。</p>
+        <p class="empty-hint" th:unless="${keyword != ''}">读者完成支付后，订单会出现在这里。</p>
+        <a class="btn btn-ghost" th:href="@{/admin/orders}" th:if="${keyword != ''}">清除筛选</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: pager(${nav}, ${pagerBase})}"></div>
+</main>
+
+<footer class="site-footer">bookshop · 后台订单管理 · 阶段四</footer>
+</body>
+</html>

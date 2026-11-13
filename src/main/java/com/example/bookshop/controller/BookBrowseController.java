@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.example.bookshop.common.PageNav;
+import com.example.bookshop.common.QueryStrings;
 import com.example.bookshop.common.SessionKeys;
 import com.example.bookshop.entity.Book;
 import com.example.bookshop.entity.Reader;
@@ -35,6 +36,7 @@ public class BookBrowseController {
 
         model.addAttribute("page", result);
         model.addAttribute("nav", PageNav.of(result.getCurrent(), result.getPages()));
+        model.addAttribute("pagerBase", QueryStrings.pagerBase("/books", keyword, null));
         model.addAttribute("keyword", keyword == null ? "" : keyword);
         model.addAttribute("reader", (Reader) session.getAttribute(SessionKeys.READER));
         return "book/list";

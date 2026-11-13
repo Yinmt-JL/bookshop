@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('订单详情')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="page-wrap">
+    <nav class="breadcrumb" aria-label="面包屑">
+        <a th:href="@{/orders}">我的订单</a>
+        <span aria-hidden="true">/</span>
+        <span th:text="${order.orderNo}">订单号</span>
+    </nav>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="receipt">
+        <div class="receipt-head">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>
+            </svg>
+            <div>
+                <h1>支付成功</h1>
+                <p>订单已生成，图书会尽快为你备货。</p>
+            </div>
+        </div>
+
+        <dl class="receipt-meta">
+            <div><dt>订单号</dt><dd th:text="${order.orderNo}">BO000</dd></div>
+            <div><dt>下单时间</dt>
+                <dd th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm:ss')}">-</dd></div>
+            <div><dt>支付时间</dt>
+                <dd th:text="${order.payTime != null ? #temporals.format(order.payTime, 'yyyy-MM-dd HH:mm:ss') : '-'}">-</dd></div>
+            <div><dt>状态</dt>
+                <dd><span class="badge badge-ok" th:text="${order.status == 'PAID' ? '已支付' : order.status}">已支付</span></dd></div>
+        </dl>
+
+        <table class="data-table receipt-table">
+            <caption class="sr-only">订单商品明细</caption>
+            <thead>
+            <tr>
+                <th scope="col">图书</th>
+                <th scope="col" class="num">单价</th>
+                <th scope="col" class="num">数量</th>
+                <th scope="col" class="num">小计</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="it : ${order.items}">
+                <td th:text="${it.bookTitle}">书名</td>
+                <td class="num" th:text="'¥' + ${#numbers.formatDecimal(it.unitPrice, 1, 2)}">¥0.00</td>
+                <td class="num" th:text="${it.quantity}">1</td>
+                <td class="num" th:text="'¥' + ${#numbers.formatDecimal(it.subtotal, 1, 2)}">¥0.00</td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr>
+                <th scope="row" colspan="3">实付金额</th>
+                <td class="num receipt-total"
+                    th:text="'¥' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">¥0.00</td>
+            </tr>
+            </tfoot>
+        </table>
+
+        <div class="receipt-actions">
+            <a class="btn btn-primary" th:href="@{/books}">继续选购</a>
+            <a class="btn btn-ghost" th:href="@{/orders}">查看全部订单</a>
+        </div>
+    </div>
+</main>
+
+<footer class="site-footer">bookshop · 订单详情 · 阶段四</footer>
+</body>
+</html>

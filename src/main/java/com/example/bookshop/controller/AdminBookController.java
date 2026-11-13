@@ -18,6 +18,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.example.bookshop.common.BusinessException;
 import com.example.bookshop.common.PageNav;
+import com.example.bookshop.common.QueryStrings;
 import com.example.bookshop.dto.BookFormDTO;
 import com.example.bookshop.entity.Book;
 import com.example.bookshop.service.BookService;
@@ -49,6 +50,7 @@ public class AdminBookController {
 
         model.addAttribute("page", result);
         model.addAttribute("nav", PageNav.of(result.getCurrent(), result.getPages()));
+        model.addAttribute("pagerBase", QueryStrings.pagerBase("/admin/books", keyword, status));
         model.addAttribute("keyword", keyword == null ? "" : keyword);
         model.addAttribute("status", status);
         model.addAttribute("totalCount", summary[0]);

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('购物车')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+
+<main class="page-wrap wide">
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">结算</span>
+            <h1>购物车</h1>
+            <p th:if="${items.size() > 0}">
+                共 <strong th:text="${items.size()}">0</strong> 种图书，
+                <strong th:text="${cartCount}">0</strong> 件商品
+            </p>
+            <p th:if="${items.isEmpty()}">购物车还是空的。</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/books}">继续选购</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <th:block th:if="${items.size() > 0}">
+        <div class="table-wrap">
+            <table class="data-table cart-table">
+                <caption class="sr-only">购物车明细</caption>
+                <thead>
+                <tr>
+                    <th scope="col">图书</th>
+                    <th scope="col" class="num">单价</th>
+                    <th scope="col" class="qty-col">数量</th>
+                    <th scope="col" class="num">小计</th>
+                    <th scope="col" class="actions">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${items}" th:classappend="${item.purchasable} ? '' : 'row-blocked'">
+                    <td>
+                        <div class="cell-title" th:text="${item.title}">书名</div>
+                        <div class="cell-sub" th:text="${item.author != null ? item.author : '佚名'}">作者</div>
+                        <div class="row-warn" th:if="${item.offShelf}">该图书已下架，请移除后再结算</div>
+                        <div class="row-warn" th:if="${item.overStock}">
+                            库存不足，当前仅剩 <span th:text="${item.stock}">0</span> 件
+                        </div>
+                    </td>
+                    <td class="num" th:text="'¥' + ${#numbers.formatDecimal(item.price, 1, 2)}">¥0.00</td>
+                    <td class="qty-col">
+                        <form class="qty-form" method="post"
+                              th:action="@{/cart/items/{id}/quantity(id=${item.itemId})}">
+                            <label class="sr-only" th:for="'qty-' + ${item.itemId}"
+                                   th:text="'《' + ${item.title} + '》数量'">数量</label>
+                            <input class="form-control qty-input" type="number"
+                                   th:id="'qty-' + ${item.itemId}" name="quantity"
+                                   th:value="${item.quantity}" min="1" max="99" step="1" required>
+                            <button type="submit" class="btn btn-ghost btn-xs">更新</button>
+                        </form>
+                    </td>
+                    <td class="num" th:text="'¥' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">¥0.00</td>
+                    <td class="actions">
+                        <form class="inline-form" method="post"
+                              th:action="@{/cart/items/{id}/delete(id=${item.itemId})}"
+                              data-confirm="确定从购物车移除这本书吗？">
+                            <button type="submit" class="btn btn-danger btn-xs">移除</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="checkout-bar">
+            <div class="checkout-summary">
+                <div class="checkout-row">
+                    <span>商品总额</span>
+                    <strong th:text="'¥' + ${#numbers.formatDecimal(totalAmount, 1, 2)}">¥0.00</strong>
+                </div>
+                <div class="checkout-row">
+                    <span>当前余额</span>
+                    <span th:text="'¥' + ${#numbers.formatDecimal(balance, 1, 2)}">¥0.00</span>
+                </div>
+                <div class="checkout-row is-emphasis" th:if="${balanceEnough}">
+                    <span>支付后余额</span>
+                    <span th:text="'¥' + ${#numbers.formatDecimal(balance - totalAmount, 1, 2)}">¥0.00</span>
+                </div>
+            </div>
+
+            <div class="checkout-actions">
+                <div class="alert alert-error" role="alert" th:if="${!balanceEnough}">
+                    余额不足，还需
+                    <strong th:text="'¥' + ${#numbers.formatDecimal(totalAmount - balance, 1, 2)}">¥0.00</strong>
+                </div>
+                <div class="alert alert-error" role="alert" th:if="${hasBlocked}">
+                    购物车中有下架或库存不足的图书，请先处理后再结算。
+                </div>
+
+                <form method="post" th:action="@{/cart/clear}" data-confirm="确定清空购物车吗？该操作不可撤销。"
+                      class="inline-form">
+                    <button type="submit" class="btn btn-ghost">清空购物车</button>
+                </form>
+
+                <form method="post" th:action="@{/checkout}" data-submit-once class="inline-form"
+                      th:if="${balanceEnough and !hasBlocked}">
+                    <button type="submit" class="btn btn-accent">
+                        立即支付
+                        <span th:text="'¥' + ${#numbers.formatDecimal(totalAmount, 1, 2)}">¥0.00</span>
+                    </button>
+                </form>
+                <button type="button" class="btn btn-accent" disabled th:unless="${balanceEnough and !hasBlocked}">
+                    无法支付
+                </button>
+            </div>
+        </div>
+    </th:block>
+
+    <div class="empty-state" th:if="${items.isEmpty()}">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>
+            <path d="M2 3h3l2.4 11.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 7H6"/>
+        </svg>
+        <p class="empty-title">购物车是空的</p>
+        <p class="empty-hint">去书库挑几本喜欢的书吧，注册赠送的 ¥1000.00 可以直接用来结算。</p>
+        <a class="btn btn-primary" th:href="@{/books}">去逛逛</a>
+    </div>
+</main>
+
+<footer class="site-footer">bookshop · 购物车 · 阶段四</footer>
+</body>
+</html>

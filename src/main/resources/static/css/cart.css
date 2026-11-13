@@ -1,0 +1,363 @@
+/* ==========================================================================
+   网上书店系统 · 购物车与订单（阶段四）
+   ========================================================================== */
+
+/* ---------------- 导航购物车角标 ---------------- */
+
+.cart-link {
+    position: relative;
+}
+
+.cart-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- 购物车表格 ---------------- */
+
+.cart-table {
+    min-width: 760px;
+}
+
+.cart-table .qty-col {
+    width: 190px;
+}
+
+.qty-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.qty-input {
+    width: 76px;
+    min-height: 36px;
+    padding: 4px 8px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.row-blocked {
+    background: #FFFBEB;
+}
+
+.row-warn {
+    margin-top: 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--color-accent);
+}
+
+/* ---------------- 结算栏 ---------------- */
+
+.checkout-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-5);
+    flex-wrap: wrap;
+    margin-top: var(--space-4);
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid #E2E8F0;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.checkout-summary {
+    display: grid;
+    gap: 8px;
+    min-width: 220px;
+}
+
+.checkout-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+
+.checkout-row strong {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.checkout-row.is-emphasis {
+    padding-top: 8px;
+    border-top: 1px dashed #E2E8F0;
+    color: var(--color-primary-ink);
+    font-weight: 700;
+}
+
+.checkout-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}
+
+.checkout-actions .alert {
+    margin: 0;
+    flex-basis: 100%;
+}
+
+.checkout-actions .btn {
+    min-height: 46px;
+}
+
+.checkout-actions .btn-accent {
+    box-shadow: 0 6px 16px rgba(194, 65, 12, .22);
+}
+
+/* ---------------- 订单卡片列表 ---------------- */
+
+.order-list {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.order-card {
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid #E2E8F0;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.order-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid #F1F5F9;
+}
+
+.order-no {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    word-break: break-all;
+}
+
+.order-time {
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: var(--color-text-muted);
+}
+
+.order-items {
+    list-style: none;
+    margin: 0;
+    padding: var(--space-3) 0;
+    display: grid;
+    gap: 6px;
+}
+
+.order-items li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 13.5px;
+}
+
+.oi-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-text);
+}
+
+.oi-qty {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.oi-price {
+    min-width: 78px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+}
+
+.order-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    padding-top: var(--space-3);
+    border-top: 1px solid #F1F5F9;
+    font-size: 13.5px;
+    color: var(--color-text-muted);
+}
+
+.order-total strong {
+    font-family: var(--font-heading);
+    font-size: 19px;
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- 订单详情小票 ---------------- */
+
+.receipt {
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid #E2E8F0;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.receipt-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid #F1F5F9;
+    color: var(--color-success);
+}
+
+.receipt-head h1 {
+    font-size: 24px;
+    color: var(--color-text);
+}
+
+.receipt-head p {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+
+.receipt-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-5);
+    margin: var(--space-5) 0;
+}
+
+.receipt-meta > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #E2E8F0;
+    font-size: 13.5px;
+}
+
+.receipt-meta dt {
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.receipt-meta dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+    word-break: break-all;
+}
+
+.receipt-table {
+    min-width: 0;
+    border: 1px solid #E2E8F0;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.receipt-table tfoot th,
+.receipt-table tfoot td {
+    padding: 14px 16px;
+    background: var(--color-surface-muted);
+    border-top: 1px solid #E2E8F0;
+    font-size: 14px;
+    text-align: right;
+}
+
+.receipt-table tfoot th {
+    text-align: right;
+    color: var(--color-text-muted);
+    font-weight: 700;
+}
+
+.receipt-total {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.receipt-actions {
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-top: var(--space-5);
+}
+
+/* ---------------- 后台订单明细 ---------------- */
+
+.mini-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+    font-size: 12.5px;
+    color: var(--color-text-muted);
+    max-width: 320px;
+}
+
+.mini-items li {
+    display: flex;
+    gap: 6px;
+}
+
+.mini-items li span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+    .receipt {
+        padding: var(--space-5);
+    }
+
+    .receipt-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .checkout-bar {
+        align-items: stretch;
+    }
+
+    .checkout-actions {
+        justify-content: stretch;
+    }
+
+    .checkout-actions .btn {
+        flex: 1;
+    }
+}

@@ -131,7 +131,7 @@
            th:unless="${keyword != '' or status != null}">新增图书</a>
     </div>
 
-    <div th:replace="~{fragments/layout :: pager(${nav}, ${keyword}, ${status})}"></div>
+    <div th:replace="~{fragments/layout :: pager(${nav}, ${pagerBase})}"></div>
 
     <p class="list-meta" th:if="${page.total > 0}">
         共 <span th:text="${page.total}">0</span> 条记录 · 第 <span th:text="${page.current}">1</span> / <span th:text="${page.pages}">1</span> 页
