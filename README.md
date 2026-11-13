@@ -2,7 +2,7 @@
 
 Java EE 课程实验项目：一个具备完整业务闭环的网上书店后端系统。读者注册即获赠 1000 元购书款，在售书前台浏览、加购、结算；管理员在后台维护图书并查询。
 
-- **技术栈**：Java 17 · Spring Boot 3.2.5 · MyBatis-Plus 3.5.5 · SQLite 3 · Thymeleaf · Bootstrap 5 · Maven
+- **技术栈**：Java 17 · Spring Boot 3.2.5 · MyBatis-Plus 3.5.5 · SQLite 3 · Thymeleaf · Maven
 - **数据库**：SQLite 单文件 `data/bookshop.db`，零安装，首次启动自动建表并写入样例图书
 - **登录态**：HttpSession + 拦截器（作业要求）
 
@@ -14,15 +14,38 @@ Java EE 课程实验项目：一个具备完整业务闭环的网上书店后端
 | 二 | 注册/登录、Session 拦截器 | ✅ 已完成 |
 | 三 | 后台图书管理、前台图书浏览 | ✅ 已完成 |
 | 四 | 购物车、结算支付、订单 | ✅ 已完成 |
-| 五 | 测试、界面打磨、实验报告 | ⬜ 待开始 |
+| 五 | 单元/集成测试、并发验证、界面清理 | ✅ 已完成（报告待写） |
+| 六 | 课程实验报告与交付 | ⬜ 待开始 |
 
-**阶段一**：Maven 工程、6 张表的 SQLite 脚本、统一返回/异常/错误码骨架、BCrypt 配置、MyBatis-Plus 分页配置、SQLite TypeHandler 与时间填充器、系统自检首页。
+**阶段一**：Maven 工程、6 张表的 SQLite 脚本、统一返回/异常/错误码骨架、BCrypt 配置、MyBatis-Plus 分页配置、SQLite TypeHandler 与时间填充器。
 
 **阶段二**：读者注册（赠 ¥1000）、管理员注册、读者/管理员双入口登录、退出、两个 HandlerInterceptor、个人中心与后台首页、完整设计系统（teal/orange 令牌、可见焦点、错误摘要、密码可见切换）。
 
 **阶段三**：后台图书增删改查、上下架切换、关键字搜索与分页、库存预警；前台在售图书卡片列表、关键字搜索、缺货禁用、空状态；统一的分页组件与 Flash 提示。
 
 **阶段四**：购物车（加入/累加/改量/移除/清空、归属校验、下架与库存提示）、结算支付（事务内校验库存与余额、条件扣减、写订单与快照明细、清空购物车）、我的订单与订单详情、后台订单查询、导航购物车角标。
+
+**阶段五**：28 个自动化测试（单元 + MockMvc 集成 + 并发验证）全部通过；清理页面中的开发过程文案，首页重写为正式落地页；删除死代码；`mvn test` 全绿。
+
+## 测试
+
+```powershell
+$env:JAVA_HOME = 'D:\Java'
+& 'F:\SystemTools\IntelliJ IDEA 2025.1.1.1\plugins\maven\lib\maven3\bin\mvn.cmd' test
+```
+
+当前结果：**Tests run: 28, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS**
+
+| 测试类 | 数量 | 覆盖内容 |
+| --- | --- | --- |
+| `AuthServiceTest` | 4 | UT-01~03：注册赠款、BCrypt 存储、用户名重复、密码错误与账号不存在的统一提示、两次密码不一致 |
+| `CartServiceTest` | 5 | UT-04~07：首次加购、重复加购累加、超库存拒绝、跨用户操作被拒、下架图书拒绝 |
+| `OrderServiceTest` | 5 | UT-08~10：余额不足回滚、库存不足整单回滚、正常结算（扣款扣库存+快照明细+清空购物车）、空购物车、他人订单不可读 |
+| `SecurityIntegrationTest` | 7 | IT-01~04：未登录拦截与回跳参数、读者越权后台、管理员可访问、公开页可匿名访问、登录失败不建会话 |
+| `CheckoutFlowTest` | 4 | IT-05~06：加购→结算完整链路、余额不足回跳、他人订单详情被拒、下架图书前台不可见 |
+| `ConcurrencyTest` | 3 | 8 读者抢 3 件库存不超卖、库存条件扣减不为负、余额条件扣减不为负 |
+
+测试使用内存 SQLite（`jdbc:sqlite:file:bookshop-test?mode=memory&cache=shared`），不依赖本地 `data/bookshop.db`，任意机器可复现。
 
 ## 默认账号
 
@@ -35,7 +58,7 @@ Java EE 课程实验项目：一个具备完整业务闭环的网上书店后端
 
 | 路径 | 说明 | 权限 |
 | --- | --- | --- |
-| `/` | 首页 / 系统自检 | 公开 |
+| `/` | 首页（最新上架） | 公开 |
 | `/register` | 读者注册 | 公开 |
 | `/login` | 读者登录 | 公开 |
 | `/profile` | 个人中心（余额、账号信息） | 读者 |

@@ -1,6 +1,5 @@
 package com.example.bookshop.service.impl;
 
-import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -138,8 +137,4 @@ public class BookServiceImpl implements BookService {
         return StringUtils.hasText(value) ? value.trim() : null;
     }
 
-    /** 供测试与调试使用：按关键字返回全部匹配（不分页） */
-    List<Book> listByKeyword(String keyword) {
-        return bookMapper.selectList(keywordWrapper(keyword));
-    }
 }

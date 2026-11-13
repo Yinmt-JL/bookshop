@@ -8,7 +8,7 @@
     <div class="page-head">
         <span class="eyebrow">后台管理</span>
         <h1>欢迎回来，<span th:text="${admin.realName}">管理员</span></h1>
-        <p>管理员账号：<span th:text="${admin.username}">admin</span> · 图书管理已开放，订单与看板将在阶段四上线。</p>
+        <p>管理员账号：<span th:text="${admin.username}">admin</span> · 在这里维护书库与查看订单。</p>
     </div>
 
     <div class="card-grid">
@@ -23,13 +23,13 @@
             <span class="step">02</span>
             <h3>订单查询</h3>
             <p>查看全部订单与明细，按订单号筛选。</p>
-            <p class="form-hint" style="margin-top: 10px;">阶段四开放</p>
+            <a class="btn btn-ghost btn-sm" style="margin-top: 12px;" th:href="@{/admin/orders}">查看订单</a>
         </article>
         <article class="info-card">
             <span class="step">03</span>
             <h3>数据看板</h3>
             <p>图书总数、库存预警、销售额趋势。</p>
-            <p class="form-hint" style="margin-top: 10px;">阶段四开放</p>
+            <a class="btn btn-ghost btn-sm" style="margin-top: 12px;" th:href="@{/admin/orders}">查看订单</a>
         </article>
     </div>
 
@@ -49,6 +49,6 @@
     </section>
 </main>
 
-<footer class="site-footer">bookshop · 后台管理 · 阶段二</footer>
+<footer class="site-footer">网上书店 · 后台管理</footer>
 </body>
 </html>

@@ -1,0 +1,42 @@
+# 测试专用配置：内存 SQLite + 单连接
+# 使用 file:...?mode=memory&cache=shared，保证连接池只有 1 条连接时
+# 建表脚本、业务读写都落在同一个内存库上。
+server:
+  port: 0
+
+spring:
+  datasource:
+    url: "jdbc:sqlite:file:bookshop-test?mode=memory&cache=shared"
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1
+      minimum-idle: 1
+      connection-timeout: 5000
+      connection-init-sql: "PRAGMA foreign_keys = ON"
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+  thymeleaf:
+    cache: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      table-underline: true
+      id-type: auto
+  type-handlers-package: com.example.bookshop.common.handler
+
+app:
+  business:
+    initial-balance: 1000.00
+    max-cart-quantity: 99
+
+logging:
+  level:
+    root: warn
+    com.example.bookshop: info

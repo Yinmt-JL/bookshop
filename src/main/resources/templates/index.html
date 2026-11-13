@@ -7,118 +7,115 @@
 <main class="home-wrap">
     <section class="hero">
         <div>
-            <span class="eyebrow">Java EE 课程实验 · 阶段三完成</span>
-            <h1>网上书店系统<br><span>从注册到购书，闭环成型。</span></h1>
+            <span class="eyebrow">新读者赠 ¥1000.00 购书款</span>
+            <h1>挑一本好书，<br><span>把阅读留在身边。</span></h1>
             <p class="hero-lead">
-                Spring Boot 3 + SQLite + Thymeleaf 搭建的网上书店。读者注册即赠 ¥1000.00 购书款，
-                管理员维护书库；登录态由服务端 Session 与拦截器统一守护。
+                从计算机到文学，从历史到艺术。注册成为读者即可获得 ¥1000.00 购书款，
+                挑书、加入购物车、一键结算，全程无需绑定任何支付方式。
             </p>
             <div class="hero-actions">
                 <th:block th:if="${reader == null and admin == null}">
                     <a class="btn btn-primary" th:href="@{/register}">免费注册领书款</a>
-                    <a class="btn btn-ghost" th:href="@{/login}">读者登录</a>
+                    <a class="btn btn-ghost" th:href="@{/login}">已有账号，登录</a>
                 </th:block>
                 <th:block th:if="${reader != null}">
-                    <a class="btn btn-primary" th:href="@{/books}">开始选购图书</a>
-                    <a class="btn btn-ghost" th:href="@{/profile}">个人中心</a>
-                    <a class="btn btn-ghost" th:href="@{/register}">注册新读者</a>
+                    <a class="btn btn-primary" th:href="@{/books}">开始选购</a>
+                    <a class="btn btn-ghost" th:href="@{/orders}">我的订单</a>
                 </th:block>
                 <th:block th:if="${admin != null}">
-                    <a class="btn btn-primary" th:href="@{/admin}">进入后台</a>
+                    <a class="btn btn-primary" th:href="@{/admin/books}">进入图书管理</a>
+                    <a class="btn btn-ghost" th:href="@{/admin/orders}">订单管理</a>
                 </th:block>
             </div>
         </div>
 
-        <aside class="status-card" aria-labelledby="status-title">
-            <div class="status-row" id="status-title">
-                <span class="status-dot" th:classappend="${dbOk != null and dbOk ? 'is-ok' : 'is-bad'}"></span>
-                <span th:if="${dbOk != null and dbOk}">数据库连接正常</span>
-                <span th:unless="${dbOk != null and dbOk}">数据库异常</span>
-            </div>
-            <dl class="stat-grid">
-                <div class="stat">
-                    <dt>数据表</dt>
-                    <dd th:text="${tableCount}">6</dd>
-                </div>
-                <div class="stat">
-                    <dt>样例图书</dt>
-                    <dd th:text="${bookCount}">10</dd>
-                </div>
-                <div class="stat">
-                    <dt>Java</dt>
-                    <dd th:text="${javaVersion}">17</dd>
-                </div>
-                <div class="stat">
-                    <dt>Spring Boot</dt>
-                    <dd th:text="${springBootVersion}">3.2.5</dd>
-                </div>
-            </dl>
-            <p class="form-hint">SQLite 单文件 · data/bookshop.db · 启动自动初始化</p>
+        <aside class="hero-aside">
+            <h2 class="hero-aside-title">为什么选择这里</h2>
+            <ul class="feature-list">
+                <li>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7"/>
+                        <path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7 8.5 3.5"/>
+                        <path d="M12 7l3.5-3.5"/>
+                    </svg>
+                    <div>
+                        <strong>注册即赠 ¥1000.00</strong>
+                        <p>到账即可用于结算，不用充值、不用绑卡。</p>
+                    </div>
+                </li>
+                <li>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    </svg>
+                    <div>
+                        <strong>库存实时可见</strong>
+                        <p>每本书都标注剩余数量，缺货会直接提示，不会白跑一趟。</p>
+                    </div>
+                </li>
+                <li>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+                    </svg>
+                    <div>
+                        <strong>余额不足会提示差额</strong>
+                        <p>结算前就能看到还差多少钱，避免提交后才失败。</p>
+                    </div>
+                </li>
+            </ul>
         </aside>
     </section>
 
     <div class="signin-banner" th:if="${reader != null}">
         <span>
-            已登录读者 <strong th:text="${reader.nickname}">读者</strong>，
+            欢迎回来，<strong th:text="${reader.nickname}">读者</strong>。
             当前余额 <strong th:text="'¥' + ${#numbers.formatDecimal(reader.balance, 1, 2)}">¥1000.00</strong>。
         </span>
         <a class="btn btn-ghost btn-sm" th:href="@{/profile}">查看账号</a>
     </div>
 
     <div class="signin-banner" th:if="${admin != null}">
-        <span>管理员 <strong th:text="${admin.realName}">管理员</strong> 已登录后台，读者功能需使用读者账号。</span>
+        <span>当前以管理员身份登录，读者功能需使用读者账号。</span>
         <a class="btn btn-ghost btn-sm" th:href="@{/admin}">进入后台</a>
     </div>
 
-    <div class="signin-banner" th:if="${reader == null and admin == null}">
-        <span><strong>新读者福利：</strong>注册成功后自动到账 ¥1000.00 购书款，可直接用于结算。</span>
-        <a class="btn btn-accent btn-sm" th:href="@{/register}">立即注册</a>
-    </div>
-
-    <section class="section">
+    <section class="section" th:if="${featured.size() > 0}">
         <div class="section-head">
-            <h2>已完成的能力</h2>
-            <p>账号体系 + 登录拦截 + 图书管理 + 前台浏览</p>
+            <h2>最新上架</h2>
+            <a class="btn btn-ghost btn-sm" th:href="@{/books}">查看全部图书</a>
         </div>
-        <div class="card-grid">
-            <article class="info-card">
-                <span class="step">01</span>
-                <h3>注册赠款</h3>
-                <p>用户名唯一校验、BCrypt 加密、注册即写入 ¥1000.00 余额，全过程事务保证。</p>
+        <div class="book-grid">
+            <article class="book-card" th:each="book : ${featured}">
+                <div class="book-cover" th:classappend="${book.soldOut} ? 'is-out'">
+                    <img th:if="${book.coverUrl != null}" th:src="${book.coverUrl}"
+                         th:alt="'《' + ${book.title} + '》封面'" loading="lazy">
+                    <span class="cover-fallback" th:if="${book.coverUrl == null}"
+                          th:text="${#strings.substring(book.title, 0, 1)}" aria-hidden="true">书</span>
+                    <span class="cover-badge" th:if="${book.soldOut}">缺货</span>
+                </div>
+                <div class="book-body">
+                    <h3 class="book-title" th:text="${book.title}">书名</h3>
+                    <p class="book-author" th:text="${book.author != null ? book.author : '佚名'}">作者</p>
+                    <div class="book-meta">
+                        <span class="tag" th:if="${book.category != null}" th:text="${book.category}">分类</span>
+                        <span class="book-stock" th:classappend="${book.stock < 5} ? 'is-low'">
+                            库存 <span th:text="${book.stock}">0</span>
+                        </span>
+                    </div>
+                    <div class="book-foot">
+                        <span class="book-price"
+                              th:text="'¥' + ${#numbers.formatDecimal(book.price, 1, 2)}">¥0.00</span>
+                        <a class="btn btn-ghost btn-sm" th:href="@{/books}">去看看</a>
+                    </div>
+                </div>
             </article>
-            <article class="info-card">
-                <span class="step">02</span>
-                <h3>双入口登录</h3>
-                <p>读者与管理员分别登录；登录成功后重建 Session，防止会话固定攻击。</p>
-            </article>
-            <article class="info-card">
-                <span class="step">03</span>
-                <h3>图书管理</h3>
-                <p>后台增删改查、上下架切换、库存预警；前台只展示在售图书并支持关键字搜索。</p>
-            </article>
-        </div>
-    </section>
-
-    <section class="panel" aria-labelledby="check-title">
-        <div class="panel-row">
-            <span class="k" id="check-title">工程阶段</span>
-            <span class="v">阶段三 · 图书管理与前台浏览</span>
-        </div>
-        <div class="panel-row">
-            <span class="k">受保护路径</span>
-            <span class="v">/profile · /books/** · /cart/** · /orders/** · /checkout · /api/cart/**</span>
-        </div>
-        <div class="panel-row">
-            <span class="k">后台路径</span>
-            <span class="v">/admin/**（放行 /admin/login 与 /admin/register）</span>
-        </div>
-        <div class="panel-row">
-            <span class="k">下一步</span>
-            <span class="v">阶段三 · 后台图书管理 + 前台图书浏览</span>
         </div>
     </section>
 </main>
 
-<footer class="site-footer">bookshop · 网上书店系统课程实验 · 阶段三</footer>
+<footer class="site-footer">网上书店 · 挑一本好书，把阅读留在身边</footer>
 </body>
 </html>
